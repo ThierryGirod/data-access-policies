@@ -1,0 +1,13 @@
+infra/*/.terraform*/
+infra/*/.terraform.lock.hcl
+infra/*/tfplan
+infra/*/backend_override.tf
+*.tfstate
+*.tfstate.*
+__pycache__/
+# Databricks bundle working files (databricks bundle deploy)
+product/.databricks/
+# generated per run; the committed audit copy is status/<env>/*.auto.tf.json
+infra/databricks/grants.auto.tf.json
+infra/apim/subscriptions.auto.tf.json
+infra/*/terraform.*.tfstate*

@@ -1,0 +1,58 @@
+# Open Data Product Standard (Bitol, Linux Foundation) v1.1.0
+# Describes the data product and its output ports. Each port points to an ODCS contract (contractId).
+apiVersion: v1.1.0
+kind: DataProduct
+id: 5e2cb015-5586-4f07-b6ef-092fbdb93536
+name: Swiss Address Master
+version: v1.0.0
+status: active
+domain: location-and-addresses
+tenant: demo
+
+description:
+  purpose: Trusted source of standardised Swiss postal addresses, linked to federal building ids (EGID) and BFS municipality numbers.
+  limitations: Synthetic demo data. Customer link contains personal data under the Swiss nDSG / GDPR.
+  usage: Request access in OpenMetadata. Masked access is the default; FullAccess (clear-text personal data) needs a ticket and is limited to 90 days.
+
+tags: ['address', 'reference-data', 'location']
+
+inputPorts:
+  - name: curated-addresses
+    version: 1.0.0
+    contractId: 6d9ca56a-cbb4-4dfd-9a35-796506e81b66
+
+outputPorts:
+  - name: swiss-address-master
+    description: Non-personal address master (Databricks table)
+    type: tables
+    version: 1.0.0
+    contractId: 8ee0bdbe-2127-4543-a309-8ebb2d17cf42
+
+  - name: customer-address-link
+    description: Customer ↔ address link, personal data masked (Databricks view)
+    type: tables
+    version: 1.0.0
+    contractId: 470effa4-1da9-4129-9999-a1e92a772d0f
+
+  - name: customer-address-link-full
+    description: Customer ↔ address link, clear-text personal data (restricted Databricks view)
+    type: tables
+    version: 1.0.0
+    contractId: 0b0726e0-f3ca-41be-99e5-a83d35ac22df
+
+  - name: address-lookup-api
+    description: REST address lookup behind Azure API Management (optional second publication channel)
+    type: api
+    version: 1.0.0
+    contractId: 3f1c6a2e-9b7d-4e55-8a11-2c4d9e0b7f61
+
+team:
+  name: location-data
+  description: Location Data team
+  members:
+    - username: anna.steward@yourcompany.ch
+      role: owner
+
+customProperties:
+  - property: openmetadataFqn
+    value: SwissAddressMaster

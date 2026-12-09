@@ -1,0 +1,1 @@
+Written by the pipeline only, one folder per environment: `render.json` = result of the last render, `applied.json` = what the last successful apply enforced (read by that environment's bridge), `*.auto.tf.json` = the generated OpenTofu code, kept for audit.

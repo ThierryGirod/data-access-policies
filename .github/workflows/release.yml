@@ -1,0 +1,138 @@
+# Product release: dev → int → (approval) → prod.
+# Deploys the Databricks Asset Bundle (product/) and re-applies access policy in each environment,
+# so changed contracts, roles or guardrails take effect everywhere in the same order.
+# Repository variable ENVIRONMENTS (JSON list, default ["dev","int","prod"]) limits the run to the
+# environments that exist, e.g. ["prod"] for a prod-only demo. Skipped environments don't block later ones.
+name: release
+
+on:
+  push:
+    branches: [main]
+    paths: ["product/**", "products/**", "policies/**", "render/**", "infra/**/*.tf", "config/environments.yaml"]
+  pull_request:
+    paths: ["product/**", "products/**", "policies/**", "render/**", "infra/**/*.tf", "config/environments.yaml"]
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+  id-token: write
+
+env:
+  APIM_ENABLED: ${{ vars.APIM_ENABLED || 'false' }}
+  ARM_USE_OIDC: ${{ secrets.ARM_ACCESS_KEY == '' && 'true' || 'false' }}
+  RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+jobs:
+  validate:
+    # Pull requests: standards, guardrail tests and a plan for prod – nothing is deployed.
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    environment: prod-plan     # read-only identity for plans
+    env:
+      DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+      DATABRICKS_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID }}
+      DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}
+      DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}        # alternative to client id/secret: a PAT
+      ARM_ACCESS_KEY: ${{ secrets.ARM_ACCESS_KEY }}            # OpenTofu state via storage key (no app registration)
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+        with:
+          env: prod
+          tfstate-resource-group: ${{ vars.TFSTATE_RESOURCE_GROUP }}
+          tfstate-storage-account: ${{ vars.TFSTATE_STORAGE_ACCOUNT }}
+      - uses: databricks/setup-cli@main
+      - run: cd product && databricks bundle validate -t prod
+      - run: scripts/pipeline.sh prod plan
+
+  dev:
+    if: github.event_name != 'pull_request' && contains(fromJSON(vars.ENVIRONMENTS || '["dev","int","prod"]'), 'dev')
+    runs-on: ubuntu-latest
+    environment: dev
+    concurrency: { group: access-policy-dev, cancel-in-progress: false }
+    env:
+      DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+      DATABRICKS_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID }}
+      DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}
+      DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}        # alternative to client id/secret: a PAT
+      ARM_ACCESS_KEY: ${{ secrets.ARM_ACCESS_KEY }}            # OpenTofu state via storage key (no app registration)
+      ARM_CLIENT_ID: ${{ vars.ARM_CLIENT_ID }}
+      ARM_TENANT_ID: ${{ vars.ARM_TENANT_ID }}
+      ARM_SUBSCRIPTION_ID: ${{ vars.ARM_SUBSCRIPTION_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+        with:
+          env: dev
+          tfstate-resource-group: ${{ vars.TFSTATE_RESOURCE_GROUP }}
+          tfstate-storage-account: ${{ vars.TFSTATE_STORAGE_ACCOUNT }}
+      - uses: databricks/setup-cli@main
+      - name: Deploy and build the product
+        run: cd product && databricks bundle deploy -t dev && databricks bundle run -t dev build_swiss_address_master
+      - run: scripts/pipeline.sh dev apply     # dev has no agreements: removes any stray consumer grants
+      - run: scripts/publish_status.sh dev
+
+  int:
+    needs: dev
+    if: ${{ !cancelled() && !failure() && github.event_name != 'pull_request' && contains(fromJSON(vars.ENVIRONMENTS || '["dev","int","prod"]'), 'int') }}
+    runs-on: ubuntu-latest
+    environment: int
+    concurrency: { group: access-policy-int, cancel-in-progress: false }
+    env:   # environment-scoped secrets: same names, values per environment
+      DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+      DATABRICKS_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID }}
+      DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}
+      DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}        # alternative to client id/secret: a PAT
+      ARM_ACCESS_KEY: ${{ secrets.ARM_ACCESS_KEY }}            # OpenTofu state via storage key (no app registration)
+      ARM_CLIENT_ID: ${{ vars.ARM_CLIENT_ID }}
+      ARM_TENANT_ID: ${{ vars.ARM_TENANT_ID }}
+      ARM_SUBSCRIPTION_ID: ${{ vars.ARM_SUBSCRIPTION_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+        with:
+          env: int
+          tfstate-resource-group: ${{ vars.TFSTATE_RESOURCE_GROUP }}
+          tfstate-storage-account: ${{ vars.TFSTATE_STORAGE_ACCOUNT }}
+      - uses: databricks/setup-cli@main
+      - name: Deploy and build the product
+        run: cd product && databricks bundle deploy -t int && databricks bundle run -t int build_swiss_address_master
+      - run: scripts/pipeline.sh int apply
+      - run: scripts/publish_status.sh int
+
+  approve-prod:
+    # The only job in the prod-release environment, which has required reviewers.
+    needs: int
+    if: ${{ !cancelled() && !failure() && github.event_name != 'pull_request' && contains(fromJSON(vars.ENVIRONMENTS || '["dev","int","prod"]'), 'prod') }}
+    runs-on: ubuntu-latest
+    environment: prod-release
+    steps:
+      - run: echo "Release to prod approved by ${{ github.actor }} for ${GITHUB_SHA::7}"
+
+  prod:
+    needs: approve-prod
+    if: ${{ !cancelled() && !failure() && github.event_name != 'pull_request' && contains(fromJSON(vars.ENVIRONMENTS || '["dev","int","prod"]'), 'prod') }}
+    runs-on: ubuntu-latest
+    environment: prod
+    concurrency: { group: access-policy-prod, cancel-in-progress: false }
+    env:   # environment-scoped secrets: same names, values per environment
+      DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+      DATABRICKS_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID }}
+      DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}
+      DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}        # alternative to client id/secret: a PAT
+      ARM_ACCESS_KEY: ${{ secrets.ARM_ACCESS_KEY }}            # OpenTofu state via storage key (no app registration)
+      ARM_CLIENT_ID: ${{ vars.ARM_CLIENT_ID }}
+      ARM_TENANT_ID: ${{ vars.ARM_TENANT_ID }}
+      ARM_SUBSCRIPTION_ID: ${{ vars.ARM_SUBSCRIPTION_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+        with:
+          env: prod
+          tfstate-resource-group: ${{ vars.TFSTATE_RESOURCE_GROUP }}
+          tfstate-storage-account: ${{ vars.TFSTATE_STORAGE_ACCOUNT }}
+      - uses: databricks/setup-cli@main
+      - name: Deploy and build the product
+        run: cd product && databricks bundle deploy -t prod && databricks bundle run -t prod build_swiss_address_master
+      - run: scripts/pipeline.sh prod apply
+      - run: scripts/publish_status.sh prod

@@ -1,0 +1,20 @@
+# One entry per Azure environment. Read by render/render.py (and passed to the OPA guardrails)
+# and by the OpenMetadata bridge of that environment.
+environments:
+  dev:
+    description: Build and unit tests. The product team works with its own group; no access requests.
+    accessRequests: false
+    openmetadataService: null          # dev is not in the marketplace
+
+  int:
+    description: Integration tests, including the full access flow with test personas.
+    accessRequests: true
+    openmetadataService: databricks_int   # Unity Catalog service name in the non-prod OpenMetadata
+    allowedDomains: [yourcompany.ch, test.yourcompany.ch]
+    maxDurationDays: { Masked: 30, FullAccess: 7 }   # stricter than company policy: test data, short-lived
+
+  prod:
+    description: Real users, real data.
+    accessRequests: true
+    openmetadataService: databricks_prod  # Unity Catalog service name in the prod OpenMetadata
+    # allowedDomains and maxDurationDays fall back to policies/data.json (company policy)

@@ -1,0 +1,38 @@
+apiVersion: v3.2.0
+kind: DataContract
+id: 3f1c6a2e-9b7d-4e55-8a11-2c4d9e0b7f61
+name: address_lookup_api
+version: 1.0.0
+status: active
+domain: location-and-addresses
+dataProduct: Swiss Address Master
+description:
+  purpose: REST lookup of standardised addresses (no personal data).
+  usage: Address validation in applications. Rate limited.
+
+servers:
+  # Azure API Management per environment (used only when APIM_ENABLED=true). No API in dev.
+  - server: apim-int
+    type: api
+    environment: int
+    location: https://apim-int.azure-api.net/address/v1
+    customProperties:
+      - { property: apimName, value: apim-int }
+      - { property: apimResourceGroup, value: rg-data-products-int }
+      - { property: apimProductId, value: /subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-data-products-int/providers/Microsoft.ApiManagement/service/apim-int/products/swiss-address-master }
+  - server: apim-prod
+    type: api
+    environment: prod
+    location: https://apim-prod.azure-api.net/address/v1
+    customProperties:
+      - { property: apimName, value: apim-prod }
+      - { property: apimResourceGroup, value: rg-data-products-prod }
+      - { property: apimProductId, value: /subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-data-products-prod/providers/Microsoft.ApiManagement/service/apim-prod/products/swiss-address-master }
+
+roles:
+  - id: api-consumer
+    role: address_api_consumer
+    access: read
+    firstLevelApprovers: Data Owner – Location Data
+    customProperties:
+      - { property: grantedForAccessTypes, value: [Masked, FullAccess] }

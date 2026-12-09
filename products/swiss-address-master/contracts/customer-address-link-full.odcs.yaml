@@ -1,0 +1,59 @@
+apiVersion: v3.2.0
+kind: DataContract
+id: 0b0726e0-f3ca-41be-99e5-a83d35ac22df
+name: customer_address_link_full
+version: 1.0.0
+status: active
+domain: location-and-addresses
+dataProduct: Swiss Address Master
+description:
+  purpose: Customer ↔ address link with clear-text personal data (nDSG / GDPR).
+  usage: Only for the purpose stated in the approved access request, until its end date.
+  limitations: No export to third parties. No copies outside Unity Catalog. Access ends on the approved end date.
+
+servers:
+  - server: databricks-dev
+    type: databricks
+    environment: dev
+    catalog: addr_dev
+    schema: product_pii
+  - server: databricks-int
+    type: databricks
+    environment: int
+    catalog: addr_int
+    schema: product_pii
+  - server: databricks-prod
+    type: databricks
+    environment: prod
+    catalog: addr_prod
+    schema: product_pii
+
+schema:
+  - name: customer_address_link_full
+    physicalName: customer_address_link_full
+    physicalType: view
+    properties:
+      - { name: customer_id, logicalType: string, required: true }
+      - { name: full_name, logicalType: string, classification: restricted }
+      - { name: email, logicalType: string, classification: restricted }
+      - { name: phone, logicalType: string, classification: restricted }
+      - { name: date_of_birth, logicalType: date, classification: restricted }
+      - { name: address_id, logicalType: string }
+      - { name: address_type, logicalType: string }
+      - { name: postal_code, logicalType: string }
+      - { name: locality, logicalType: string }
+      - { name: canton, logicalType: string }
+      - { name: verified_at, logicalType: timestamp }
+
+roles:
+  - id: pii-reader
+    role: customer_address_link_pii_reader
+    access: read
+    description: Clear-text personal data. Time-boxed, ticket required.
+    firstLevelApprovers: Data Owner – Location Data
+    secondLevelApprovers: Data Protection Officer
+    customProperties:
+      - { property: grantedForAccessTypes, value: [FullAccess] }
+      - { property: privileges, value: [SELECT] }
+      - { property: maxDurationDays, value: 90 }
+      - { property: requiresTicket, value: true }

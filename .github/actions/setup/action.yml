@@ -1,0 +1,44 @@
+name: setup-access-policy
+description: Tools for the access-policy pipeline, and remote OpenTofu state for one environment
+inputs:
+  env:
+    description: dev, int or prod
+    required: true
+  tfstate-resource-group:
+    description: Resource group of the state storage account (empty = state only for this run)
+    default: ""
+  tfstate-storage-account:
+    description: Storage account for OpenTofu state
+    default: ""
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with: { python-version: "3.12" }
+    - shell: bash
+      run: pip install -q pyyaml jsonschema
+    - uses: open-policy-agent/setup-opa@v2
+      with: { version: latest }
+    - uses: opentofu/setup-opentofu@v1
+      with: { tofu_version: "1.11.1", tofu_wrapper: false }
+    - name: Remote state for ${{ inputs.env }}
+      if: inputs.tfstate-storage-account != ''
+      shell: bash
+      run: |
+        # With ARM_ACCESS_KEY (storage account key, no app registration needed) the backend uses the key;
+        # otherwise it signs in with GitHub OIDC (federated credential on an Entra app).
+        AUTH="use_oidc             = true"
+        [ -n "${ARM_ACCESS_KEY:-}" ] && AUTH="# authenticated with ARM_ACCESS_KEY"
+        for r in databricks apim; do
+          cat > "infra/$r/backend_override.tf" <<TF
+        terraform {
+          backend "azurerm" {
+            resource_group_name  = "${{ inputs.tfstate-resource-group }}"
+            storage_account_name = "${{ inputs.tfstate-storage-account }}"
+            container_name       = "tfstate"
+            key                  = "access-policy/${{ inputs.env }}/$r.tfstate"
+            ${AUTH}
+          }
+        }
+        TF
+        done

@@ -1,0 +1,56 @@
+apiVersion: v3.2.0
+kind: DataContract
+id: 470effa4-1da9-4129-9999-a1e92a772d0f
+name: customer_address_link
+version: 1.0.0
+status: active
+domain: location-and-addresses
+dataProduct: Swiss Address Master
+description:
+  purpose: Links customers to verified addresses. Personal data is masked in this port.
+  usage: Regional analytics on customer addresses without identifying individuals.
+  limitations: No attempts to re-identify customers. No joins with marketing profiles without DPO approval.
+
+servers:
+  - server: databricks-dev
+    type: databricks
+    environment: dev
+    catalog: addr_dev
+    schema: product
+  - server: databricks-int
+    type: databricks
+    environment: int
+    catalog: addr_int
+    schema: product
+  - server: databricks-prod
+    type: databricks
+    environment: prod
+    catalog: addr_prod
+    schema: product
+
+schema:
+  - name: customer_address_link
+    physicalName: customer_address_link
+    physicalType: view
+    properties:
+      - { name: customer_id, logicalType: string, required: true }
+      - { name: full_name, logicalType: string, description: "Masked (A***)", classification: restricted }
+      - { name: email, logicalType: string, description: "Masked (m***)", classification: restricted }
+      - { name: phone, logicalType: string, description: Country code only, classification: restricted }
+      - { name: birth_year, logicalType: integer, description: Generalised from date of birth }
+      - { name: address_id, logicalType: string }
+      - { name: address_type, logicalType: string }
+      - { name: postal_code, logicalType: string }
+      - { name: locality, logicalType: string }
+      - { name: canton, logicalType: string }
+      - { name: verified_at, logicalType: timestamp }
+
+roles:
+  - id: reader
+    role: customer_address_link_reader
+    access: read
+    description: Read customer ↔ address links with masked personal data.
+    firstLevelApprovers: Data Owner – Location Data
+    customProperties:
+      - { property: grantedForAccessTypes, value: [Masked, FullAccess] }
+      - { property: privileges, value: [SELECT] }

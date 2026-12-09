@@ -1,0 +1,52 @@
+# Access agreements: applied per environment as soon as the bridge commits them, and hourly so
+# end dates are enforced. No manual gate: the owner's approval in OpenMetadata plus the OPA
+# guardrails are the controls. Only the environment's own service principal can grant.
+name: access
+
+on:
+  push:
+    branches: [main]
+    paths: ["agreements/**", "config/principals.yaml"]
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  enforce:
+    strategy:
+      fail-fast: false
+      matrix:
+        # Repository variable ENVIRONMENTS (JSON list), e.g. ["prod"] for a prod-only demo. Default: int and prod.
+        env: ${{ fromJSON(vars.ENVIRONMENTS || '["int","prod"]') }}
+        exclude:
+          - env: dev              # dev has no access requests
+    runs-on: ubuntu-latest
+    environment: ${{ matrix.env }}  # environment-scoped secrets and variables, main branch only
+    concurrency:
+      group: access-policy-${{ matrix.env }}   # shared with the release workflow: one apply per environment
+      cancel-in-progress: false
+    env:
+      DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+      DATABRICKS_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID }}
+      DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}
+      DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}        # alternative to client id/secret: a PAT
+      ARM_ACCESS_KEY: ${{ secrets.ARM_ACCESS_KEY }}            # OpenTofu state via storage key (no app registration)
+      APIM_ENABLED: ${{ vars.APIM_ENABLED || 'false' }}
+      ARM_USE_OIDC: ${{ secrets.ARM_ACCESS_KEY == '' && 'true' || 'false' }}
+      ARM_CLIENT_ID: ${{ vars.ARM_CLIENT_ID }}
+      ARM_TENANT_ID: ${{ vars.ARM_TENANT_ID }}
+      ARM_SUBSCRIPTION_ID: ${{ vars.ARM_SUBSCRIPTION_ID }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+        with:
+          env: ${{ matrix.env }}
+          tfstate-resource-group: ${{ vars.TFSTATE_RESOURCE_GROUP }}
+          tfstate-storage-account: ${{ vars.TFSTATE_STORAGE_ACCOUNT }}
+      - run: scripts/pipeline.sh ${{ matrix.env }} apply
+      - run: scripts/publish_status.sh ${{ matrix.env }}

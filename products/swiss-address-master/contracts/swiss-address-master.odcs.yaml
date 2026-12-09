@@ -1,0 +1,70 @@
+# Open Data Contract Standard (Bitol, Linux Foundation) v3.2.0
+apiVersion: v3.2.0
+kind: DataContract
+id: 8ee0bdbe-2127-4543-a309-8ebb2d17cf42
+name: swiss_address_master
+version: 1.0.0
+status: active
+domain: location-and-addresses
+dataProduct: Swiss Address Master
+description:
+  purpose: One row per standardised Swiss postal address. Non-personal reference data.
+  usage: Internal analytics, geocoding, address validation.
+  limitations: Do not re-publish outside the organisation.
+
+servers:
+  - server: databricks-dev
+    type: databricks
+    environment: dev
+    catalog: addr_dev
+    schema: product
+  - server: databricks-int
+    type: databricks
+    environment: int
+    catalog: addr_int
+    schema: product
+  - server: databricks-prod
+    type: databricks
+    environment: prod
+    catalog: addr_prod
+    schema: product
+
+schema:
+  - name: swiss_address_master
+    physicalName: swiss_address_master
+    physicalType: table
+    description: Swiss Address Master
+    properties:
+      - { name: address_id, logicalType: string, primaryKey: true, required: true, description: Stable surrogate key }
+      - { name: egid, logicalType: string, description: Federal building identifier }
+      - { name: street, logicalType: string }
+      - { name: house_number, logicalType: string }
+      - { name: postal_code, logicalType: string }
+      - { name: locality, logicalType: string }
+      - { name: municipality_bfs_nr, logicalType: integer, description: Official BFS municipality number }
+      - { name: canton, logicalType: string }
+      - { name: latitude, logicalType: number }
+      - { name: longitude, logicalType: number }
+      - { name: valid_from, logicalType: date }
+      - { name: quality_score, logicalType: integer }
+
+# Who can get access, and who approves. The renderer turns an approved ODRL agreement into the
+# privileges of every role whose grantedForAccessTypes contains the agreement's access type.
+roles:
+  - id: reader
+    role: swiss_address_master_reader
+    access: read
+    description: Read the address master.
+    firstLevelApprovers: Data Owner – Location Data
+    customProperties:
+      - { property: grantedForAccessTypes, value: [Masked, FullAccess] }
+      - { property: privileges, value: [SELECT] }
+
+slaProperties:
+  - { property: frequency, value: 1, unit: d }
+  - { property: latency, value: 6, unit: h }
+
+team:
+  name: location-data
+  members:
+    - { username: anna.steward@yourcompany.ch, role: owner }

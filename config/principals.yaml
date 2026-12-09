@@ -1,0 +1,8 @@
+# Optional: map identities from OpenMetadata (e-mail) to Databricks principals, per environment,
+# e.g. when Databricks uses another UPN, or to grant to a service principal for an agent.
+principals:
+  dev: {}
+  int: {}
+  prod: {}
+#  prod:
+#    marco.analyst@yourcompany.ch: marco.analyst@yourcompany.onmicrosoft.com

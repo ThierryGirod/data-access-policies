@@ -1,0 +1,52 @@
+# Databricks Asset Bundle: the Swiss Address Master pipeline, promoted dev → int → prod by
+# .github/workflows/release.yml. Each target is one Azure Databricks workspace with its own catalog.
+#   databricks bundle validate -t dev
+#   databricks bundle deploy -t dev && databricks bundle run -t dev build_swiss_address_master
+bundle:
+  name: swiss-address-master
+
+variables:
+  catalog:
+    description: Unity Catalog catalog of the target environment (bound to that workspace only)
+
+resources:
+  jobs:
+    build_swiss_address_master:
+      name: swiss-address-master-build
+      tasks:
+        - task_key: build
+          notebook_task:
+            notebook_path: ./src/01_address_data_setup.py
+            base_parameters:
+              catalog: ${var.catalog}
+          # No cluster given: runs on serverless jobs compute. Add a job cluster if the workspace has none.
+
+targets:
+  dev:
+    mode: development
+    default: true
+    workspace:
+      host: https://adb-1111111111111111.1.azuredatabricks.net
+    variables:
+      catalog: addr_dev
+
+  int:
+    mode: production
+    workspace:
+      host: https://adb-2222222222222222.2.azuredatabricks.net
+      root_path: /Workspace/Shared/.bundle/${bundle.name}/${bundle.target}
+    run_as:
+      service_principal_name: 00000000-0000-0000-0000-00000000000a   # int deployment SP (application id)
+    variables:
+      catalog: addr_int
+
+  prod:
+    mode: production
+    workspace:
+      host: https://adb-1546363801047328.8.azuredatabricks.net    # grdt-dbw (resource group grdt-rg)
+      root_path: /Workspace/Shared/.bundle/${bundle.name}/${bundle.target}
+    run_as:
+      # Application ID of the Databricks service principal sp-addr-prod (SETUP-PROD-DEMO.md, step 2.5)
+      service_principal_name: d2a57c0e-d004-40a6-8400-7c7eae75e5a5
+    variables:
+      catalog: addr_prod

@@ -1,0 +1,8 @@
+{
+  "company": {
+    "allowed_domains": ["yourcompany.ch", "elca.ch"],
+    "max_duration_days": { "Masked": 365, "FullAccess": 90 },
+    "min_reason_length": 20,
+    "allowed_actions": ["read"]
+  }
+}
