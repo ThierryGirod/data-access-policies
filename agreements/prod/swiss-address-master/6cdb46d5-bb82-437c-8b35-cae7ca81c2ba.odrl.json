@@ -1,0 +1,40 @@
+{
+  "@context": [
+    "http://www.w3.org/ns/odrl.jsonld",
+    {
+      "dpa": "urn:dpa:"
+    }
+  ],
+  "@type": "Agreement",
+  "uid": "urn:openmetadata:task:6cdb46d5-bb82-437c-8b35-cae7ca81c2ba",
+  "profile": "urn:dpa:profile:v1",
+  "assigner": "mailto:anna.steward@yourcompany.ch",
+  "assignee": "mailto:thierry.girod@elca.ch",
+  "dpa:environment": "prod",
+  "dpa:openmetadataTask": "6cdb46d5-bb82-437c-8b35-cae7ca81c2ba",
+  "dpa:openmetadataEntity": "SwissAddressMaster",
+  "dpa:approvedAt": "2026-12-10T07:30:09Z",
+  "dpa:requestedAccess": "Read",
+  "dpa:reason": "I need this to cleanup the address mappings in my app.",
+  "permission": [
+    {
+      "target": "urn:dataproduct:5e2cb015-5586-4f07-b6ef-092fbdb93536",
+      "action": "read",
+      "constraint": [
+        {
+          "leftOperand": "dateTime",
+          "operator": "lt",
+          "rightOperand": {
+            "@value": "2026-12-10T07:38:29Z",
+            "@type": "xsd:dateTime"
+          }
+        }
+      ],
+      "duty": [
+        {
+          "action": "anonymize"
+        }
+      ]
+    }
+  ]
+}
