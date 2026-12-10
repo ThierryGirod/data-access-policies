@@ -1,3 +1,38 @@
 {
-  "//": "no active agreements in prod"
+  "resource": {
+    "databricks_grant": {
+      "g_catalog_thierry_girod_elca_ch_addr_prod_c82ad19f": {
+        "//": "from agreements: urn:openmetadata:task:6cdb46d5-bb82-437c-8b35-cae7ca81c2ba",
+        "catalog": "addr_prod",
+        "principal": "thierry.girod@elca.ch",
+        "privileges": [
+          "USE_CATALOG"
+        ]
+      },
+      "g_schema_thierry_girod_elca_ch_addr_prod_product_3df6260a": {
+        "//": "from agreements: urn:openmetadata:task:6cdb46d5-bb82-437c-8b35-cae7ca81c2ba",
+        "schema": "addr_prod.product",
+        "principal": "thierry.girod@elca.ch",
+        "privileges": [
+          "USE_SCHEMA"
+        ]
+      },
+      "g_table_thierry_girod_elca_ch_addr_prod_product_customer_addre_0b3c310c": {
+        "//": "from agreements: urn:openmetadata:task:6cdb46d5-bb82-437c-8b35-cae7ca81c2ba",
+        "table": "addr_prod.product.customer_address_link",
+        "principal": "thierry.girod@elca.ch",
+        "privileges": [
+          "SELECT"
+        ]
+      },
+      "g_table_thierry_girod_elca_ch_addr_prod_product_swiss_address__89bf984a": {
+        "//": "from agreements: urn:openmetadata:task:6cdb46d5-bb82-437c-8b35-cae7ca81c2ba",
+        "table": "addr_prod.product.swiss_address_master",
+        "principal": "thierry.girod@elca.ch",
+        "privileges": [
+          "SELECT"
+        ]
+      }
+    }
+  }
 }

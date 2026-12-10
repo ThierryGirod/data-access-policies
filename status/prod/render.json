@@ -1,7 +1,20 @@
 {
   "environment": "prod",
-  "renderedAt": "2026-12-10T05:01:49.055118+00:00",
-  "active": [],
+  "renderedAt": "2026-12-10T07:30:32.993674+00:00",
+  "active": [
+    {
+      "uid": "urn:openmetadata:task:6cdb46d5-bb82-437c-8b35-cae7ca81c2ba",
+      "task": "6cdb46d5-bb82-437c-8b35-cae7ca81c2ba",
+      "principal": "thierry.girod@elca.ch",
+      "accessType": "Masked",
+      "expires": "2026-12-10T07:38:29+00:00",
+      "securables": [
+        "api:https://apim-prod.azure-api.net/address/v1",
+        "databricks:addr_prod.product.customer_address_link",
+        "databricks:addr_prod.product.swiss_address_master"
+      ]
+    }
+  ],
   "denied": [],
   "expired": []
 }
