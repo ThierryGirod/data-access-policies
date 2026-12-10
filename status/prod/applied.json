@@ -1,23 +1,17 @@
 {
   "environment": "prod",
-  "renderedAt": "2026-12-10T07:30:32.993674+00:00",
-  "active": [
+  "renderedAt": "2026-12-10T20:50:29.122345+00:00",
+  "active": [],
+  "denied": [],
+  "expired": [
     {
       "uid": "urn:openmetadata:task:6cdb46d5-bb82-437c-8b35-cae7ca81c2ba",
       "task": "6cdb46d5-bb82-437c-8b35-cae7ca81c2ba",
-      "principal": "thierry.girod@elca.ch",
-      "accessType": "Masked",
-      "expires": "2026-12-10T07:38:29+00:00",
-      "securables": [
-        "api:https://apim-prod.azure-api.net/address/v1",
-        "databricks:addr_prod.product.customer_address_link",
-        "databricks:addr_prod.product.swiss_address_master"
-      ]
+      "file": "agreements/prod/swiss-address-master/6cdb46d5-bb82-437c-8b35-cae7ca81c2ba.odrl.json",
+      "expiredAt": "2026-12-10T07:38:29+00:00"
     }
   ],
-  "denied": [],
-  "expired": [],
-  "appliedAt": "2026-12-10T07:30:42.067444+00:00",
-  "commit": "f73b9dacc639a5188b9c430f43ee35a8b8ab5255",
-  "runUrl": "https://github.com/ThierryGirod/data-access-policies/actions/runs/48496202048"
+  "appliedAt": "2026-12-10T20:50:36.943453+00:00",
+  "commit": "344ae1f6149f93642f5e34e3213960b5414e4d42",
+  "runUrl": "https://github.com/ThierryGirod/data-access-policies/actions/runs/48644470748"
 }

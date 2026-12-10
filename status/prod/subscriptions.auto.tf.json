@@ -1,15 +1,3 @@
 {
-  "resource": {
-    "azurerm_api_management_subscription": {
-      "g_apim_thierry_girod_elca_ch_address_lookup_api_79e8aaa6": {
-        "api_management_name": "apim-prod",
-        "resource_group_name": "rg-data-products-prod",
-        "product_id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-data-products-prod/providers/Microsoft.ApiManagement/service/apim-prod/products/swiss-address-master",
-        "display_name": "thierry.girod@elca.ch – address_lookup_api",
-        "state": "active",
-        "allow_tracing": false,
-        "//": "from agreements: urn:openmetadata:task:6cdb46d5-bb82-437c-8b35-cae7ca81c2ba"
-      }
-    }
-  }
+  "//": "no active agreements in prod"
 }
