@@ -1,6 +1,6 @@
 {
   "environment": "prod",
-  "renderedAt": "2026-12-19T11:57:39.899958+00:00",
+  "renderedAt": "2026-12-19T16:58:57.831533+00:00",
   "active": [],
   "denied": [],
   "expired": [
@@ -11,7 +11,7 @@
       "expiredAt": "2026-12-10T07:38:29+00:00"
     }
   ],
-  "appliedAt": "2026-12-19T11:57:46.744521+00:00",
-  "commit": "cdf8279274463bfbbe327f6d6f4075dea928d719",
-  "runUrl": "https://github.com/ThierryGirod/data-access-policies/actions/runs/50484433937"
+  "appliedAt": "2026-12-19T16:59:03.789823+00:00",
+  "commit": "95a2ca52081331c868c20f1ec78d854b1cbb9b51",
+  "runUrl": "https://github.com/ThierryGirod/data-access-policies/actions/runs/50514245872"
 }
